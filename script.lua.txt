@@ -1,0 +1,755 @@
+--Hi, this is the real, original source code tr00mpgui v1. Don’t trust those who pass this code off as their own. It was made by tr00mpkidd. /03/12/2026/.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TextChatService = game:GetService("TextChatService")
+local Lighting = game:GetService("Lighting")
+local ServerStorage = game:GetService("ServerStorage")
+local InsertService = game:GetService("InsertService")
+
+local player = Players.LocalPlayer
+local mouse = player:GetMouse()
+
+local IDS = {
+	Skybox1 = "82654291134202",
+	Skybox2 = "87391528960979",
+	Music1 = "123428853470425",
+	Music2 = "100048144167699",
+	ScreamImage = "96126435235442",
+	ScreamSound = "123545449042653",
+	SpamTexture = "93414969433190",
+	CityMap = 2701703521,
+	FNAFMap = 116333493682543,
+}
+
+local GREEN = Color3.fromRGB(28, 172, 40)
+local WHITE = Color3.fromRGB(255, 255, 255)
+local BLACK = Color3.fromRGB(0, 0, 0)
+
+local clickMode = nil
+local noclipActive = false
+local flying = false
+local flyParts = {}
+local invisible = false
+local discoActive = false
+local spamJumpActive = false
+local antiLeaveActive = false
+local antiBanActive = false
+
+local BUTTONS = {
+	{"tr00mgui v1, official FE.", 0.0914, 0, 0.0074, 304, 29, 25, 0, 3},
+	{"R6", 0.0403, 0, 0.0920, 56, 20, 25, 0, 3},
+	{"R15", 0.8038, 0, 0.0920, 56, 20, 25, 0, 3},
+	{"The official tr00mgui", 0.4247, 0, 0.0672, 56, 20, 29, 1, 0},
+	{"v1, by tr00mpkidd", 0.4059, 0, 0.1032, 56, 20, 29, 1, 0},
+	{"Skybox", 0.0161, 0, 0.1586, 110, 25, 25, 0, 3},
+	{"music", 0.3522, 0, 0.1586, 110, 25, 25, 0, 3},
+	{"decal spam", 0.6828, 0, 0.1586, 110, 25, 25, 0, 3},
+	{"hint", 0.0161, 0, 0.2069, 110, 25, 25, 0, 3},
+	{"skybox 2", 0.3522, 0, 0.2069, 110, 25, 25, 0, 3},
+	{"music 2", 0.6828, 0, 0.2069, 110, 25, 25, 0, 3},
+	{"hint 2", 0.0161, 0, 0.2540, 110, 25, 25, 0, 3},
+	{"Admin", 0.3522, 0, 0.2540, 110, 25, 25, 0, 3},
+	{"map", 0.6828, 0, 0.2540, 110, 25, 25, 0, 3},
+	{"Anti-Leave", 0.0161, 0, 0.3011, 110, 25, 25, 0, 3},
+	{"Anti-ban", 0.3522, 0, 0.3011, 110, 25, 25, 0, 3},
+	{"fire all", 0.6828, 0, 0.3011, 110, 25, 25, 0, 3},
+	{"smoke all", 0.0161, 0, 0.3482, 110, 25, 25, 0, 3},
+	{"freeze othrs", 0.3522, 0, 0.3482, 110, 25, 25, 0, 3},
+	{"shutdown", 0.6828, 0, 0.3482, 110, 25, 25, 0, 3},
+	{"kick all", 0.0161, 0, 0.3953, 110, 25, 25, 0, 3},
+	{"kill all", 0.3522, 0, 0.3953, 110, 25, 25, 0, 3},
+	{"666", 0.6828, 0, 0.3953, 110, 25, 25, 0, 3},
+	{"ananchor", 0.0161, 0, 0.4374, 110, 25, 25, 0, 3},
+	{"kill wrksps", 0.3522, 0, 0.4374, 110, 25, 25, 0, 3},
+	{"disco", 0.6828, 0, 0.4374, 110, 25, 25, 0, 3},
+	{"fog", 0.0161, 0, 0.4845, 110, 25, 25, 0, 3},
+	{"sparkles", 0.3522, 0, 0.4845, 110, 25, 25, 0, 3},
+	{"spam chat", 0.6828, 0, 0.4845, 110, 25, 25, 0, 3},
+	{"spam jump", 0.0161, 0, 0.5316, 110, 25, 25, 0, 3},
+	{"titler", 0.3522, 0, 0.5316, 110, 25, 25, 0, 3},
+	{"message", 0.6828, 0, 0.5316, 110, 25, 25, 0, 3},
+	{"night", 0.0161, 0, 0.5812, 110, 25, 25, 0, 3},
+	{"day", 0.3522, 0, 0.5812, 110, 25, 25, 0, 3},
+	{"neon me", 0.6828, 0, 0.5812, 110, 25, 25, 0, 3},
+	{"neon all", 0.0161, 0, 0.6270, 110, 25, 25, 0, 3},
+	{"map 2", 0.3522, 0, 0.6270, 110, 25, 25, 0, 3},
+	{"scream", 0.6801, 0, 0.6270, 110, 25, 25, 0, 3},
+	{"click tp", 0.0134, 0, 0.6718, 110, 25, 25, 0, 3},
+	{"click kill", 0.3495, 0, 0.6718, 110, 25, 25, 0, 3},
+	{"click kick", 0.6801, 0, 0.6718, 110, 25, 25, 0, 3},
+	{"ADMIN ALL", 0.0134, 0, 0.7178, 110, 25, 25, 0, 3},
+	{"fire me", 0.3495, 0, 0.7178, 110, 25, 25, 0, 3},
+	{"smoke me", 0.6801, 0, 0.7178, 110, 25, 25, 0, 3},
+	{"invisible me", 0.0134, 0, 0.7638, 110, 25, 25, 0, 3},
+	{"noclip me", 0.3495, 0, 0.7638, 110, 25, 25, 0, 3},
+	{"fly", 0.6801, 0, 0.7638, 110, 25, 25, 0, 3},
+	{"You can find more interesting content at:", 0.4398, 0, 0.8046, 44, 16, 25, 1, 0},
+	{"https://scriptblox.com/u/tr00mpkidd", 0.4398, 0, 0.8354, 44, 16, 28, 1, 0},
+	{"Copy", 0.0753, 0, 0.8727, 314, 25, 25, 0, 3},
+	{"Close", 0.0753, 0, 0.9529, 314, 25, 25, 0, 3},
+}
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "Tr00mGui"
+gui.ResetOnSpawn = false
+
+gui.Parent = player:FindFirstChild("PlayerGui")
+if not gui.Parent then
+	gui.Parent = player:WaitForChild("PlayerGui")
+end
+
+local frame = Instance.new("Frame")
+frame.Name = "Frame"
+frame.Position = UDim2.new(0.0343, 0, 0.0120, 0)
+frame.Size = UDim2.new(0, 372, 0, 773)
+frame.BackgroundColor3 = Color3.fromRGB(139, 139, 139)
+frame.BackgroundTransparency = 0
+frame.BorderSizePixel = 4
+frame.Parent = gui
+
+local buttonInstances = {}
+
+for _, b in BUTTONS do
+	local btn = Instance.new("TextButton")
+	btn.Name = b[1]
+	btn.Text = b[1]
+	btn.Position = UDim2.new(b[2], b[3], b[4], 0)
+	btn.Size = UDim2.new(0, b[5], 0, b[6])
+	btn.BackgroundColor3 = BLACK
+	btn.BackgroundTransparency = b[8]
+	btn.TextColor3 = WHITE
+	btn.TextSize = b[7]
+	btn.Font = Enum.Font.SourceSans
+	btn.TextScaled = false
+	btn.BorderSizePixel = b[9]
+	btn.BorderColor3 = GREEN
+	btn.AutoButtonColor = false
+	btn.Parent = frame
+	buttonInstances[b[1]] = btn
+end
+
+local openBtn = Instance.new("TextButton")
+openBtn.Name = "Tr00mOpen"
+openBtn.Size = UDim2.new(0, 130, 0, 30)
+openBtn.Position = UDim2.new(0, 10, 0, 10)
+openBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+openBtn.TextColor3 = WHITE
+openBtn.Text = "tr00mgui"
+openBtn.Font = Enum.Font.SourceSans
+openBtn.TextSize = 20
+openBtn.BorderSizePixel = 0
+openBtn.Visible = false
+openBtn.Parent = gui
+openBtn.MouseButton1Click:Connect(function()
+	frame.Visible = true
+	openBtn.Visible = false
+end)
+
+local function showHint(text)
+	for _, c in workspace:GetChildren() do
+		if c:IsA("Hint") then c.Parent = nil end
+	end
+	local hint = Instance.new("Hint")
+	hint.Text = text
+	hint.Parent = workspace
+end
+
+local function doScream()
+	local pg = player:FindFirstChild("PlayerGui")
+	if not pg then return end
+	local old = pg:FindFirstChild("ScreamGui")
+	if old then old.Parent = nil end
+	local sg = Instance.new("ScreenGui")
+	sg.Name = "ScreamGui"
+	sg.IgnoreGuiInset = true
+	sg.DisplayOrder = 100
+	sg.Parent = pg
+	local img = Instance.new("ImageLabel")
+	img.Name = "ScreamImage"
+	img.Size = UDim2.new(1, 0, 1, 0)
+	img.BackgroundTransparency = 1
+	img.Image = "rbxassetid://" .. IDS.ScreamImage
+	img.Parent = sg
+	local snd = Instance.new("Sound")
+	snd.Name = "ScreamSound"
+	snd.SoundId = "rbxassetid://" .. IDS.ScreamSound
+	snd.Volume = 1
+	snd.Parent = sg
+	snd:Play()
+	snd.Ended:Connect(function() sg.Parent = nil end)
+	task.delay(20, function()
+		if sg.Parent then sg.Parent = nil end
+	end)
+end
+
+local function doSpamChat()
+	task.spawn(function()
+		for _ = 1, 15 do
+			local channels = TextChatService:FindFirstChild("TextChannels")
+			local general = channels and channels:FindFirstChild("RBXGeneral")
+			if general then
+				general:DisplaySystemMessage("Team tr00mpkidd join today!")
+			end
+			task.wait(1)
+		end
+	end)
+end
+
+local function setSkybox(id)
+	local sky = Lighting:FindFirstChildOfClass("Sky")
+	if not sky then
+		sky = Instance.new("Sky")
+		sky.Parent = Lighting
+	end
+	for _, face in {"SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp"} do
+		sky[face] = "rbxassetid://" .. id
+	end
+end
+
+local function playMusic(id, speed)
+	for _, s in workspace:GetDescendants() do
+		if s:IsA("Sound") then
+			s:Stop()
+			s.Parent = nil
+		end
+	end
+	local snd = Instance.new("Sound")
+	snd.Name = "AdminMusic"
+	snd.SoundId = "rbxassetid://" .. id
+	snd.PlaybackSpeed = speed
+	snd.Looped = true
+	snd.Volume = 1
+	snd.Parent = workspace
+	snd:Play()
+end
+
+local function toggleCharacterEffect(targetPlayer, className)
+	local char = targetPlayer.Character
+	if not char then return end
+	local hadEffect = false
+	for _, part in char:GetDescendants() do
+		if part:IsA("BasePart") then
+			local e = part:FindFirstChildOfClass(className)
+			if e then
+				e.Parent = nil
+				hadEffect = true
+			end
+		end
+	end
+	if hadEffect then return end
+	for _, part in char:GetDescendants() do
+		if part:IsA("BasePart") and not part:FindFirstChildOfClass(className) then
+			local e = Instance.new(className)
+			e.Parent = part
+		end
+	end
+end
+
+local function neonCharacter(targetPlayer)
+	local char = targetPlayer.Character
+	if not char then return end
+	for _, part in char:GetDescendants() do
+		if part:IsA("BasePart") then
+part.Material = Enum.Material.Neon
+			part.Color = Color3.new(1, 1, 1)
+		end
+	end
+end
+
+local function toggleInvisibleMe()
+	local char = player.Character
+	if not char then return end
+	invisible = not invisible
+	for _, part in char:GetDescendants() do
+		if part:IsA("BasePart") or part:IsA("Decal") then
+			part.Transparency = invisible and 1 or 0
+		end
+	end
+end
+
+local function titlerMe()
+	local char = player.Character
+	local head = char and (char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart"))
+	if not head then return end
+	local old = head:FindFirstChild("AdminTitler")
+	if old then old.Parent = nil return end
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "AdminTitler"
+	bb.Size = UDim2.new(0, 200, 0, 50)
+	bb.StudsOffset = Vector3.new(0, 2.5, 0)
+	bb.AlwaysOnTop = true
+	bb.Parent = head
+	local tl = Instance.new("TextLabel")
+	tl.Size = UDim2.new(1, 0, 1, 0)
+	tl.BackgroundTransparency = 1
+	tl.Text = "tr00mpkidd"
+	tl.TextColor3 = Color3.fromRGB(255, 0, 0)
+	tl.TextScaled = true
+	tl.Font = Enum.Font.SourceSansBold
+	tl.Parent = bb
+end
+
+local function makeSparkles()
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = "rbxassetid://" .. IDS.SpamTexture
+	pe.Speed = NumberRange.new(76, 76)
+	pe.Lifetime = NumberRange.new(5, 10)
+	pe.Rate = 20
+	pe.Size = NumberSequence.new(2)
+	pe.Transparency = NumberSequence.new(0)
+	pe.Color = ColorSequence.new(Color3.new(1, 1, 1))
+	pe.Orientation = Enum.ParticleOrientation.FacingCamera
+	pe.Shape = Enum.ParticleEmitterShape.Box
+	pe.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	pe.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
+	pe.EmissionDirection = Enum.NormalId.Top
+	pe.Acceleration = Vector3.new(0, 0, 0)
+	pe.Drag = 0
+	pe.Brightness = 1
+	pe.LightInfluence = 1
+	pe.LightEmission = 0
+	pe.ZOffset = 0
+	pe.RotSpeed = NumberRange.new(0, 0)
+	pe.Rotation = NumberRange.new(0, 0)
+	pe.SpreadAngle = Vector2.new(0, 0)
+	pe.VelocityInheritance = 0
+	pe.WindAffectsDrag = false
+	pe.TimeScale = 1
+	pe.Squash = NumberSequence.new(0)
+	return pe
+end
+
+local function sparklesAll()
+	for _, p in Players:GetPlayers() do
+		local char = p.Character
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		if hrp then
+			local old = hrp:FindFirstChild("AdminSparkles")
+			if old then
+				old.Parent = nil
+			else
+				local pe = makeSparkles()
+				pe.Name = "AdminSparkles"
+				pe.Parent = hrp
+			end
+		end
+	end
+end
+
+local function decalSpam()
+	task.spawn(function()
+		local count = 0
+		for _, part in workspace:GetDescendants() do
+			if part:IsA("BasePart") then
+				for _, face in Enum.NormalId:GetEnumItems() do
+					local d = Instance.new("Decal")
+					d.Texture = "rbxassetid://" .. IDS.SpamTexture
+					d.Face = face
+					d.Parent = part
+				end
+				count += 1
+				if count % 100 == 0 then task.wait() end
+			end
+		end
+	end)
+end
+
+local function clearWorkspace()
+	for _, c in workspace:GetChildren() do
+		if c:IsA("Terrain") then continue end
+		if c:IsA("Model") and c:FindFirstChildOfClass("Humanoid") then continue end
+		if c:IsA("Script") or c:IsA("LocalScript") then continue end
+		c.Parent = nil
+	end
+end
+
+local function loadMap(assetId, mapName)
+	clearWorkspace()
+	local clone = nil
+	local stored = ServerStorage:FindFirstChild(mapName)
+	if stored then
+		clone = stored:Clone()
+	else
+		local ok, model = pcall(function()
+			return InsertService:LoadAsset(assetId)
+		end)
+		if ok and model then clone = model end
+	end
+	if not clone then return end
+	clone.Parent = workspace
+	local cf, size = clone:GetBoundingBox()
+	local center = cf.Position
+	local origin = Vector3.new(center.X, center.Y + size.Y / 2 + 100, center.Z)
+	local hit = workspace:Raycast(origin, Vector3.new(0, -2000, 0))
+	local target
+	if hit then
+		target = hit.Position + Vector3.new(0, 5, 0)
+	else
+		target = Vector3.new(center.X, center.Y + size.Y / 2 + 5, center.Z)
+	end
+	if player.Character then
+		player.Character:PivotTo(CFrame.new(target))
+	end
+end
+
+local function setRig(rigType)
+	local char = player.Character
+	if not char then return end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if not hum then return end
+	local ok, desc = pcall(function()
+		return hum:GetAppliedDescription()
+	end)
+	if not ok or not desc then
+		desc = Players:GetHumanoidDescriptionFromUserId(player.UserId)
+	end
+	local pivot = char:GetPivot()
+	local ok2, newModel = pcall(function()
+		return Players:CreateHumanoidModelFromDescription(desc, rigType)
+	end)
+	if ok2 and newModel then
+		player.Character = newModel
+		newModel.Parent = workspace
+		newModel:PivotTo(pivot)
+	end
+end
+
+RunService.Stepped:Connect(function()
+	if not noclipActive then return end
+	local char = player.Character
+	if not char then return end
+	for _, part in char:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.CanCollide = false
+		end
+	end
+end)
+
+local function stopFly()
+	flying = false
+	for _, obj in flyParts do
+		if obj then obj.Parent = nil end
+	end
+	table.clear(flyParts)
+end
+
+local function startFly()
+	local char = player.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+	flying = true
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then hum.PlatformStand = true end
+	local bg = Instance.new("BodyGyro")
+	bg.Name = "AdminFlyGyro"
+	bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+	bg.P = 20000
+	bg.D = 500
+	bg.CFrame = hrp.CFrame
+	bg.Parent = hrp
+	local bv = Instance.new("BodyVelocity")
+	bv.Name = "AdminFlyVelocity"
+	bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+	bv.Velocity = Vector3.zero
+	bv.Parent = hrp
+	table.insert(flyParts, bg)
+	table.insert(flyParts, bv)
+	local cam = workspace.CurrentCamera
+	task.spawn(function()
+		while flying and hrp.Parent do
+			local dir = Vector3.zero
+			if UserInputService:IsKeyDown(Enum.KeyCode.W) then dir += cam.CFrame.LookVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.S) then dir -= cam.CFrame.LookVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.A) then dir -= cam.CFrame.RightVector end
+						if UserInputService:IsKeyDown(Enum.KeyCode.D) then dir += cam.CFrame.RightVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.Space) then dir += Vector3.new(0, 1, 0) end
+			if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then dir -= Vector3.new(0, 1, 0) end
+			bg.CFrame = CFrame.new(hrp.Position, hrp.Position + cam.CFrame.LookVector)
+			if dir.Magnitude > 0 then
+				bv.Velocity = dir.Unit * 80
+			else
+				bv.Velocity = Vector3.zero
+			end
+			task.wait()
+		end
+		if not flying then stopFly() end
+	end)
+end
+
+local function toggleFly()
+	if flying then
+		stopFly()
+		local char = player.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if hum then hum.PlatformStand = false end
+	else
+		startFly()
+	end
+end
+
+local function toggleDisco()
+	discoActive = not discoActive
+	if discoActive then
+		task.spawn(function()
+			local colors = {
+				Color3.fromRGB(255, 0, 0),
+				Color3.fromRGB(0, 255, 0),
+				Color3.fromRGB(0, 0, 255),
+				Color3.fromRGB(255, 255, 0),
+				Color3.fromRGB(255, 0, 255),
+				Color3.fromRGB(0, 255, 255),
+			}
+			local i = 0
+			while discoActive do
+				i += 1
+				local c = colors[(i % #colors) + 1]
+				Lighting.Ambient = c
+				Lighting.OutdoorAmbient = c
+				task.wait(0.15)
+			end
+		end)
+	end
+end
+
+local function toggleSpamJump()
+	spamJumpActive = not spamJumpActive
+	if spamJumpActive then
+		task.spawn(function()
+			while spamJumpActive do
+				for _, p in Players:GetPlayers() do
+					local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+					if hum then
+						hum.Jump = true
+						hum:ChangeState(Enum.HumanoidStateType.Jumping)
+					end
+				end
+				task.wait(0.1)
+			end
+		end)
+	end
+end
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then return end
+	if input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
+	if not clickMode then return end
+	if clickMode == "tp" then
+		local char = player.Character
+		if char and mouse.Hit then
+			char:PivotTo(CFrame.new(mouse.Hit.Position + Vector3.new(0, 3, 0)))
+		end
+		return
+	end
+	local result = workspace:Raycast(mouse.UnitRay.Origin, mouse.UnitRay.Direction * 1000)
+	if not result then return end
+	local node = result.Instance
+	while node and node ~= workspace do
+		if node:IsA("Model") and node:FindFirstChildOfClass("Humanoid") then
+			local victim = Players:GetPlayerFromCharacter(node)
+			if victim then
+				if clickMode == "kill" then
+					local hum = victim.Character and victim.Character:FindFirstChildOfClass("Humanoid")
+					if hum then hum.Health = 0 end
+				elseif clickMode == "kick" then
+					pcall(function() victim:Kick("tr00mpkidd has kick you") end)
+				end
+			end
+			return
+		end
+		node = node.Parent
+	end
+end)
+
+local function onButton(text)
+	if text == "R6" then
+		setRig(Enum.HumanoidRigType.R6)
+	elseif text == "R15" then
+		setRig(Enum.HumanoidRigType.R15)
+	elseif text == "Skybox" then
+		setSkybox(IDS.Skybox1)
+	elseif text == "skybox 2" then
+		setSkybox(IDS.Skybox2)
+	elseif text == "music" then
+		playMusic(IDS.Music1, 0.128)
+	elseif text == "music 2" then
+		playMusic(IDS.Music2, 1)
+	elseif text == "decal spam" then
+		decalSpam()
+	elseif text == "hint" then
+		showHint("Team tr00mpkidd join today!")
+	elseif text == "hint 2" then
+		showHint("://scriptblox/u/tr00mpkidd")
+	elseif text == "Admin" then
+		showHint("Admin is already active: tr00mgui v1!")
+	elseif text == "map" then
+		loadMap(IDS.CityMap, "CityMap")
+	elseif text == "map 2" then
+		loadMap(IDS.FNAFMap, "FNAFMap")
+	elseif text == "Anti-Leave" then
+		antiLeaveActive = not antiLeaveActive
+		showHint(antiLeaveActive and "Anti-Leave enabled" or "Anti-Leave disabled")
+	elseif text == "Anti-ban" then
+		antiBanActive = not antiBanActive
+		if antiBanActive then
+			if not player._tr00m_orig_name then
+				player._tr00m_orig_name = player.DisplayName
+			end
+			player.DisplayName = "tr00m_" .. math.random(10000, 99999)
+			showHint("Anti-ban Spoof Active: Identity Masked")
+		else
+			if player._tr00m_orig_name then
+				player.DisplayName = player._tr00m_orig_name
+				player._tr00m_orig_name = nil
+			end
+			showHint("Anti-ban Spoof Disabled")
+		end
+elseif text == "fire all" then
+	for _, p in Players:GetPlayers() do toggleCharacterEffect(p, "Fire") end
+elseif text == "smoke all" then
+	for _, p in Players:GetPlayers() do toggleCharacterEffect(p, "Smoke") end
+elseif text == "freeze othrs" then
+	for _, p in Players:GetPlayers() do
+		if p ~= player then
+			local char = p.Character
+			local hrp = char and char:FindFirstChild("HumanoidRootPart")
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			if hrp then hrp.Anchored = true end
+			if hum then hum.WalkSpeed = 0 end
+		end
+	end
+elseif text == "shutdown" then
+	for _, p in Players:GetPlayers() do
+		pcall(function() p:Kick("tr00mpkidd has shutdown this server") end)
+	end
+elseif text == "kick all" then
+	for _, p in Players:GetPlayers() do
+		pcall(function() p:Kick("tr00mpkidd has kick you") end)
+	end
+elseif text == "kill all" then
+	for _, p in Players:GetPlayers() do
+		local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+		if hum and hum.Health > 0 then hum.Health = 0 end
+	end
+elseif text == "666" then
+	for _, p in Players:GetPlayers() do
+		pcall(function() p:Kick("267: You have been banned on suspicion of fraud.") end)
+	end
+elseif text == "ananchor" then
+	for _, part in workspace:GetDescendants() do
+		if part:IsA("BasePart") then part.Anchored = false end
+	end
+elseif text == "kill wrksps" then clearWorkspace()
+elseif text == "disco" then toggleDisco()
+elseif text == "fog" then
+	local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
+	if atmo then atmo.Parent = nil end
+	Lighting.FogColor = Color3.new(0, 0, 0)
+	Lighting.FogStart = 0
+	Lighting.FogEnd = 100
+elseif text == "sparkles" then sparklesAll()
+elseif text == "spam chat" then doSpamChat()
+elseif text == "spam jump" then toggleSpamJump()
+elseif text == "titler" then titlerMe()
+elseif text == "message" then
+	local m = Instance.new("Message")
+	m.Text = "join team tr00mpkidd join today!"
+	m.Parent = workspace
+elseif text == "night" then Lighting.ClockTime = 0
+elseif text == "day" then Lighting.ClockTime = 14
+elseif text == "neon me" then neonCharacter(player)
+elseif text == "neon all" then
+	for _, p in Players:GetPlayers() do neonCharacter(p) end
+elseif text == "scream" then doScream()
+elseif text == "ADMIN ALL" then showHint("Admin granted to everyone: tr00mgui v1!")
+elseif text == "fire me" then toggleCharacterEffect(player, "Fire")
+elseif text == "smoke me" then toggleCharacterEffect(player, "Smoke")
+elseif text == "invisible me" then toggleInvisibleMe()
+elseif text == "noclip me" then noclipActive = not noclipActive
+elseif text == "fly" then toggleFly()
+elseif text == "click tp" then
+	clickMode = (clickMode == "tp") and nil or "tp"
+elseif text == "click kill" then
+	clickMode = (clickMode == "kill") and nil or "kill"
+elseif text == "click kick" then
+	clickMode = (clickMode == "kick") and nil or "kick"
+elseif text == "Close" then
+	frame.Visible = false
+	openBtn.Visible = true
+elseif text == "tr00mgui v1, official FE." then
+	frame.Visible = true
+elseif text == "Copy" then
+	local copied = false
+	for _, fn in {setclipboard, to_clipboard, set_clipboard} do
+		if typeof(fn) == "function" then
+			pcall(fn, "https://scriptblox.com/u/tr00mpkidd")
+			copied = true
+			break
+		end
+	end
+	showHint(copied and "Copied to clipboard!" or "https://scriptblox.com/u/tr00mpkidd")
+end
+end
+
+for text, btn in buttonInstances do
+	if text ~= "The official tr00mgui" and text ~= "v1, by tr00mpkidd"
+		and text ~= "You can find more interesting content at:"
+		and text ~= "https://scriptblox.com/u/tr00mpkidd" then
+		btn.MouseButton1Click:Connect(function()
+			onButton(text)
+		end)
+	end
+end
+
+do
+	local dragging = false
+	local dragStart = nil
+	local startPos = nil
+
+	local function isOverCommandButton()
+		for text, btn in buttonInstances do
+			if text ~= "tr00mgui v1, official FE." then
+				local pos = btn.AbsolutePosition
+				local size = btn.AbsoluteSize
+				if mouse.X >= pos.X and mouse.X <= pos.X + size.X
+					and mouse.Y >= pos.Y and mouse.Y <= pos.Y + size.Y then
+					return true
+				end
+			end
+		end
+		return false
+	end
+
+	local function beginDrag(input)
+		if input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
+		if isOverCommandButton() then return end
+		dragging = true
+		dragStart = Vector2.new(input.Position.X, input.Position.Y)
+		startPos = frame.Position
+	end
+
+	frame.InputBegan:Connect(beginDrag)
+	buttonInstances["tr00mgui v1, official FE."].InputBegan:Connect(beginDrag)
+
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+			local delta = Vector2.new(mouse.X, mouse.Y) - dragStart
+			frame.Position = UDim2.new(
+				startPos.X.Scale, startPos.X.Offset + delta.X,
+				startPos.Y.Scale, startPos.Y.Offset + delta.Y
+			)
+		end
+	end)
+
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			dragging = false
+		end
+	end)
+end
+
+Players.PlayerAdded:Connect(function(p)
+	if antiLeaveActive and p == player then
+		task.delay(2, function() doScream() end)
+	end
+end)
